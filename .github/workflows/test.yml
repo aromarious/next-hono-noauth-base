@@ -125,6 +125,14 @@ jobs:
           curl -1sLf 'https://dl.cloudsmith.io/public/infisical/infisical-cli/setup.deb.sh' | sudo -E bash
           sudo apt-get update && sudo apt-get install -y infisical
 
+      - name: Debug DATABASE_URL
+        if: github.actor != 'dependabot[bot]'
+        env:
+          INFISICAL_TOKEN: ${{ secrets.INFISICAL_SECRET }}
+        run: |
+          cd apps/web
+          infisical run --projectId=e4ef8bb9-b6f8-46e7-ae59-684ae921781d --env=staging -- node -e 'try { const u = new URL(process.env.DATABASE_URL); console.log("DEBUG: User =", u.username); console.log("DEBUG: Port =", u.port); } catch (e) { console.log("Invalid URL"); }'
+
       - name: Run DB Migrations
         if: github.actor != 'dependabot[bot]'
         env:
