@@ -43,7 +43,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@vitest/coverage-v8": "^1.6.1",
+    "@vitest/coverage-v8": "^4.0.15",
     "autoprefixer": "catalog:",
     "dotenv": "^17.2.3",
     "drizzle-kit": "^0.31.8",
