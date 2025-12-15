@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test"
 
 test.describe("Rate Limiting E2E", () => {
   test("returns 429 after exceeding rate limit", async ({ request }) => {
-  // 共有Redis環境でのテスト干渉を避けるため、ランダムなIPアドレスを使用
-  const randomIp = `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`
+    // 共有Redis環境でのテスト干渉を避けるため、ランダムなIPアドレスを使用
+    const randomIp = `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`
     // Note: このテストはレートリミットが有効な環境でのみ実行されます
     if (process.env.DISABLE_RATE_LIMIT === "true") {
       test.skip(true, "Rate limit is disabled in this environment")
