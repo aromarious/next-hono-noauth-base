@@ -227,6 +227,8 @@ jobs:
         env:
           INFISICAL_TOKEN: ${{ secrets.INFISICAL_SECRET }}
           CI: true
+          DISABLE_RATE_LIMIT: 'true'
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5433/webapp_test
         run: |
           cd apps/web
           infisical run --projectId=e4ef8bb9-b6f8-46e7-ae59-684ae921781d --env=staging -- pnpm test:e2e
