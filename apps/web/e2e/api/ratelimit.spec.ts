@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test"
 
 test.describe("Rate Limiting E2E", () => {
-  test.skip("returns 429 after exceeding rate limit", async ({ request }) => {
+  test("returns 429 after exceeding rate limit", async ({ request }) => {
     // Note: このテストはレートリミットが有効な環境でのみ実行されます
-    // 現在の設定では DISABLE_RATE_LIMIT=true のため、skipしています
-    // 実行する場合は、レートリミット有効化された環境でテストしてください
+    if (process.env.DISABLE_RATE_LIMIT === "true") {
+      test.skip(true, "Rate limit is disabled in this environment")
+    }
 
     const responses = []
     const maxRequests = 11 // レートリミット（10リクエスト/分）+ 1
