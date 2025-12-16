@@ -448,13 +448,12 @@ apps/web/server/
 │   ├── integration-global-setup.ts
 │   └── load-env.ts
 │
-├── e2e/                       # E2Eテスト（serverと並列）
-│   ├── v0/                    # v0のE2Eテスト（e2e/api/から移動）
+├── e2e/                       # E2Eテスト（serverと並列、変更なし）
+│   ├── api/
 │   │   ├── posts.spec.ts
 │   │   ├── health.spec.ts
 │   │   └── ratelimit.spec.ts
-│   │
-│   └── smoke.spec.ts          # スモークテスト（全バージョン共通）
+│   └── smoke.spec.ts
 │
 └── index.ts                   # 全バージョンの統合
 ```
@@ -464,7 +463,9 @@ apps/web/server/
 >
 > - **ユニットテスト**: 被テストコードと同じフォルダに配置
 > - **統合テスト**: `server/api/v0/integration/` に配置（APIの統合テスト）
-> - **E2Eテスト**: `e2e/v0/` に配置（全体を通してのテスト、serverと並列）
+> - **E2Eテスト**: `e2e/` に配置（フロント+バックエンドのE2Eテスト、serverと並列）
+>
+> **重要**: Webアプリ（Next.js）の場合、フロントとバックエンドは常に一緒にデプロイされるため、E2Eテストをバージョンごとに分ける必要はありません。
 
 ### 移行のポイント
 
@@ -482,22 +483,24 @@ apps/web/server/
 > [!NOTE]
 > `infrastructure/repositories/` は「永続化に関連する」ため共有します。データベースアクセスの実装は全バージョンで共通ですが、ビジネスロジック（usecase）は各バージョンで異なる可能性があるため分離します。
 
-#### 3. **serverと並列に配置するもの（E2Eテスト）**
+#### 3. **変更しないもの（E2Eテスト）**
 
-- **`e2e/api/` → `e2e/v0/`** - v0のE2Eテスト（全体を通してのテスト）
+- **`e2e/`** - E2Eテストはそのまま（Webアプリの場合、バージョン分けは不要）
+
+> [!NOTE]
+> Webアプリ（Next.js）の場合、フロントエンドとバックエンドは常に一緒にデプロイされるため、E2Eテストをバージョンごとに分ける必要はありません。`e2e/` はそのまま使い続けます。
 
 #### 4. **テスト用ヘルパーは共有に残す**
 
 - `test/integration-global-setup.ts` - 統合テスト用グローバルセットアップ
 - `test/load-env.ts` - 環境変数ロード
-- `e2e/smoke.spec.ts` - 全バージョン共通のスモークテスト
 
 > [!IMPORTANT]
 > **テストの配置ルール:**
 >
 > - **ユニットテスト**: 被テストコードと同じフォルダ（例：`post.entity.test.ts` は `post.entity.ts` のそば）
 > - **統合テスト**: `server/api/v0/integration/` に配置（v0のAPI統合テスト）
-> - **E2Eテスト**: `e2e/v0/` に配置（v0の全体E2Eテスト、serverと並列）
+> - **E2Eテスト**: `e2e/` に配置（変更なし、最新のフロント+バックエンドの組み合わせをテスト）
 > - **テストヘルパー**: `test/` や `e2e/` に残す（全バージョン共通）
 > - **リポジトリテスト**: `shared/infrastructure/repositories/` に残す（永続化層）
 
