@@ -10,7 +10,7 @@
 
 **最も推奨される構造**は、各APIバージョンを独立したトップレベルフォルダとして管理する方法です。
 
-```
+```plaintext
 src/
 ├── api/
 │   ├── v1/                     # APIバージョン1
@@ -26,7 +26,7 @@ src/
 
 ### 完全な構造例
 
-```
+```plaintext
 src/
 ├── api/
 │   ├── v1/
@@ -208,16 +208,20 @@ export default app
 
 ### 共有フォルダに配置すべきもの
 
-以下のコンポーネントは、技術的な「操作」であり、全バージョンで共通のため、`shared/` フォルダに配置します：
+> [!IMPORTANT]
+> 共有すべきものは**非常に限定的**です。以下の基準に該当するもののみ共有します：
+>
+> 1. **フレームワークで唯一のもの**（アプリケーション全体で1つしか存在しないもの）
+> 2. **永続化に関連するもの**（データベーススキーマ、マイグレーション）
+> 3. **システム外部との通信インフラ**（メール送信の送信部分、Slack投稿など）※現在のプロジェクトには該当なし
 
 | コンポーネント | 配置場所 | 理由 |
 |--------------|---------|------|
-| **Database Schema** | `shared/database/schema.ts` | 全バージョンで同じDBを使用 |
-| **Database Connection** | `shared/database/connection.ts` | 接続設定は共通 |
-| **Infrastructure** | `shared/infrastructure/` | メール送信、ストレージなどの技術的操作 |
-| **Middleware** | `shared/middleware/` | 認証、レート制限などの横断的関心事 |
-| **Utilities** | `shared/lib/` | 日付処理、暗号化などの純粋な関数 |
-| **Common Types** | `shared/types/` | 全バージョンで使用する共通型 |
+| **Database Schema** | `shared/database/schema.ts` | 永続化：全バージョンで同じDBを使用 |
+| **Database Connection** | `shared/database/connection.ts` | フレームワークで唯一：接続は1つ |
+| **Migrations** | `shared/database/migrations/` | 永続化：スキーマ変更履歴 |
+
+**注意**: ミドルウェア、ユーティリティ、インフラ層なども**バージョンによって要件が変わる可能性がある**ため、基本的には各バージョンに配置することを推奨します。
 
 ---
 
@@ -306,7 +310,7 @@ export class UserServiceV2 {
 
 テストもバージョンごとに分離します：
 
-```
+```plaintext
 tests/
 ├── api/
 │   ├── v1/
@@ -342,7 +346,7 @@ tests/
 
 バージョン間の差異が少ない小規模プロジェクトでは、以下の構造も検討できます：
 
-```
+```plaintext
 src/
 ├── features/
 │   ├── users/
@@ -416,3 +420,167 @@ graph TD
 | ルート定義 | `api/v{N}/routes/` | エンドポイントがバージョンで異なる |
 
 この構造により、**各バージョンの独立性を保ちつつ、インフラの重複を避けることができます**。
+
+---
+
+## 現在のプロジェクト構造からの移行例
+
+### 現在の構造（バージョニング前）
+
+現在の `apps/web/server/` ディレクトリ構造：
+
+```plaintext
+apps/web/server/
+├── domain/              # ドメインエンティティ
+│   ├── ports/
+│   │   └── post.repository.ts
+│   ├── post.entity.ts
+│   └── post.entity.test.ts
+│
+├── infrastructure/      # リポジトリ実装（永続化層）
+│   └── repositories/
+│       ├── post.repository.drizzle.ts
+│       └── post.repository.integration.test.ts
+│
+├── routes/             # ルート定義
+│   ├── dto/
+│   │   ├── post.mapper.ts
+│   │   └── post.schema.ts
+│   ├── posts.ts
+│   └── system.ts
+│
+├── usecase/            # ビジネスロジック
+│   ├── post.usecase.ts
+│   └── post.usecase.test.ts
+│
+├── lib/
+└── index.ts            # エントリーポイント
+```
+
+### バージョニング対応後の構造
+
+APIバージョニングに対応させると、以下のように変化します：
+
+```plaintext
+apps/web/server/
+├── api/
+│   └── v0/                    # 現在のAPIをv0として移行
+│       ├── domain/            # v0固有のドメインエンティティ
+│       │   ├── ports/
+│       │   │   └── post.repository.ts
+│       │   ├── post.entity.ts
+│       │   └── post.entity.test.ts
+│       │
+│       ├── routes/            # v0のルート定義
+│       │   ├── dto/
+│       │   │   ├── post.mapper.ts
+│       │   │   └── post.schema.ts
+│       │   ├── posts.ts
+│       │   └── system.ts
+│       │
+│       ├── usecase/           # v0のビジネスロジック
+│       │   ├── post.usecase.ts
+│       │   └── post.usecase.test.ts
+│       │
+│       └── index.ts           # v0のエントリーポイント
+│
+├── shared/
+│   └── infrastructure/        # 永続化層は共有
+│       └── repositories/
+│           ├── post.repository.drizzle.ts
+│           └── post.repository.integration.test.ts
+│
+└── index.ts                   # 全バージョンの統合
+```
+
+### 移行のポイント
+
+#### 1. **各バージョンに移動するもの**
+
+- `domain/` - ドメインエンティティとポート定義
+- `routes/` - ルート定義とDTO
+- `usecase/` - ビジネスロジック
+
+#### 2. **共有（shared）に移動するもの**
+
+- `infrastructure/repositories/` - データベースリポジトリ実装（永続化層）
+
+> [!NOTE]
+> `infrastructure/repositories/` は「永続化に関連する」ため共有します。データベースアクセスの実装は全バージョンで共通ですが、ビジネスロジック（usecase）は各バージョンで異なる可能性があるため分離します。
+
+#### 3. **エントリーポイントの変更**
+
+```typescript
+// apps/web/server/index.ts（移行後）
+import { OpenAPIHono } from "@hono/zod-openapi"
+import { cors } from "hono/cors"
+import { env } from "@/env"
+import { API_VERSIONS } from "../lib/api-versions"
+import { healthRoute } from "./api/v0/routes/system"  // v0に移動
+import v0 from "./api/v0"  // v0をインポート
+
+const app = new OpenAPIHono({ strict: false }).basePath("/api")
+
+app
+  .use("/*", cors({ /* ... */ }))
+  .use("*", async (c, next) => { /* logger */ })
+
+const routes = app
+  .route("/", healthRoute)
+  .route(`/${API_VERSIONS.v0}`, v0)  // v0をマウント
+
+export type AppType = typeof routes
+export type ApiType = typeof v0
+export default app
+```
+
+```typescript
+// apps/web/server/api/v0/index.ts（新規作成）
+import { OpenAPIHono } from "@hono/zod-openapi"
+import { systemRoutes } from "./routes/system"
+import { postsRoutes } from "./routes/posts"
+
+const v0 = new OpenAPIHono()
+  .route("/", systemRoutes)
+  .route("/", postsRoutes)
+
+export default v0
+```
+
+### 新バージョン（v1）追加時
+
+将来的に v1 を追加する場合：
+
+```plaintext
+apps/web/server/
+├── api/
+│   ├── v0/              # 既存のv0（変更なし）
+│   │   ├── domain/
+│   │   ├── routes/
+│   │   ├── usecase/
+│   │   └── index.ts
+│   │
+│   └── v1/              # 新しいv1
+│       ├── domain/      # v1の新しいドメインモデル
+│       ├── routes/      # v1の新しいAPI仕様
+│       ├── usecase/     # v1の新しいビジネスロジック
+│       └── index.ts
+│
+├── shared/
+│   └── infrastructure/  # 引き続き共有
+│
+└── index.ts
+```
+
+```typescript
+// apps/web/server/index.ts
+import v0 from "./api/v0"
+import v1 from "./api/v1"  // v1を追加
+
+const routes = app
+  .route("/", healthRoute)
+  .route(`/${API_VERSIONS.v0}`, v0)
+  .route(`/${API_VERSIONS.v1}`, v1)  // v1をマウント
+```
+
+これにより、v0 を壊すことなく v1 を追加でき、両方のバージョンを同時にサポートできます。
