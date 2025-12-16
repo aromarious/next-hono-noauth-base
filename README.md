@@ -100,8 +100,7 @@ pnpm dev
 ├── .devcontainer/        # Dev Container 設定（現在は非推奨）
 ├── .husky/               # Git Hooks 設定
 ├── apps/
-│   ├── web/              # Next.js (Port 3000)
-│   └── api/              # Hono API
+│   └── web/              # Next.js (Port 3000)
 ├── packages/
 │   ├── config/           # 共通設定
 │   ├── ui/               # 共通UI
