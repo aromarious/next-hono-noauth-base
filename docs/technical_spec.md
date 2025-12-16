@@ -13,7 +13,7 @@ Webサービスの新規開発、および将来的なサービスの基盤と�
 ### コア・フレームワーク
 
 * **Runtime**: Node.js (v20+ 推奨)
-* **Frontend**: Next.js 14+ (App Router)
+* **Frontend**: Next.js 16+ (App Router)
 * **Backend**: Hono
   * Next.js API Routes 上で動作させる構成 (`app/api/[[...route]]/route.ts`)。
   * **RPC**: Hono RPC を使用し、Frontend/Backend 間で完全な型定義を共有 (End-to-End Type Safety)。
