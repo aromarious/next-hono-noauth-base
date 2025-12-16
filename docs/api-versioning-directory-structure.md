@@ -463,6 +463,13 @@ apps/web/test/          # 統合テスト（server と並列）
 │   └── ratelimit.integration.test.ts  # v0 API のテスト
 ├── integration-global-setup.ts        # テスト用グローバルセットアップ
 └── load-env.ts                         # 環境変数ロード
+
+apps/web/e2e/           # E2Eテスト（server と並列）
+├── api/
+│   ├── posts.spec.ts           # v0 API のE2Eテスト
+│   ├── health.spec.ts          # v0 API のE2Eテスト
+│   └── ratelimit.spec.ts       # v0 API のE2Eテスト
+└── smoke.spec.ts               # スモークテスト
 ```
 
 ### バージョニング対応後の構造
@@ -495,6 +502,11 @@ apps/web/server/
 │       │   ├── system.integration.test.ts
 │       │   └── ratelimit.integration.test.ts
 │       │
+│       ├── e2e/               # v0のE2Eテスト（e2eから移動）
+│       │   ├── posts.spec.ts
+│       │   ├── health.spec.ts
+│       │   └── ratelimit.spec.ts
+│       │
 │       └── index.ts           # v0のエントリーポイント
 │
 ├── shared/
@@ -507,8 +519,14 @@ apps/web/server/
 │   ├── integration-global-setup.ts
 │   └── load-env.ts
 │
+├── e2e/                       # E2Eテスト用ヘルパー（共有）
+│   └── smoke.spec.ts          # スモークテスト（全体）
+│
 └── index.ts                   # 全バージョンの統合
 ```
+
+> [!NOTE]
+> E2Eテストの `smoke.spec.ts`（スモークテスト）は全バージョン共通のヘルスチェックとして `e2e/` に残し、v0固有のAPIテストは `api/v0/e2e/` に移動します。
 
 ### 移行のポイント
 
@@ -518,6 +536,7 @@ apps/web/server/
 - `routes/` - ルート定義とDTO
 - `usecase/` - ビジネスロジック
 - **`test/integration/` - そのバージョンのAPI統合テスト** ← 追加
+- **`e2e/api/` - そのバージョンのAPIのE2Eテスト** ← 追加
 
 #### 2. **共有（shared）に移動するもの**
 
@@ -528,14 +547,16 @@ apps/web/server/
 
 #### 3. **テスト用ヘルパーは共有に残す**
 
-- `test/integration-global-setup.ts` - グローバルセットアップ
+- `test/integration-global-setup.ts` - 統合テスト用グローバルセットアップ
 - `test/load-env.ts` - 環境変数ロード
+- `e2e/smoke.spec.ts` - 全バージョン共通のスモークテスト
 
 > [!IMPORTANT]
-> **統合テストの配置ルール:**
+> **テストの配置ルール:**
 >
-> - v0のAPIエンドポイント（`/api/v0/*`）をテストする統合テストは `api/v0/integration/` に移動
-> - テスト用のヘルパーやグローバルセットアップは `test/` に残す（全バージョン共通）
+> - v0のAPIエンドポイント（`/api/v0/*`）をテストする**統合テスト**は `api/v0/integration/` に移動
+> - v0のAPIエンドポイント（`/api/v0/*`）をテストする**E2Eテスト**は `api/v0/e2e/` に移動
+> - テスト用のヘルパーやグローバルセットアップは `test/` または `e2e/` に残す（全バージョン共通）
 > - リポジトリ層の統合テストは `shared/infrastructure/repositories/` に残す（永続化層）
 
 #### 4. **エントリーポイントの変更**
