@@ -37,7 +37,7 @@ corepack enable pnpm
 
 ```bash
 git clone <repository-url>
-cd webservice-next-hono-base
+cd next-hono-noauth-base
 pnpm install
 ```
 
@@ -50,7 +50,7 @@ infisical login
 ```
 
 ブラウザが立ち上がるので、認証を完了させてください。
-その後、ターミナルでプロジェクトを選択するプロンプトが表示された場合、適切なプロジェクト（`webservice-next-hono-base` 等）を選択してください。
+その後、ターミナルでプロジェクトを選択するプロンプトが表示された場合、適切なプロジェクト（`next-hono-noauth-base` 等）を選択してください。
 
 ### Step 3: Database Setup
 

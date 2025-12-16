@@ -25,7 +25,7 @@
 
 ```bash
 git clone <repository-url>
-cd webservice-next-hono-base
+cd next-hono-noauth-base
 ```
 
 ### 2. 依存関係のインストール
@@ -148,7 +148,7 @@ CIでInfisical CLIを使用するため、以下のシークレットをGitHub�
 **Infisical Service Tokenの作成方法**:
 
 1. [Infisicalダッシュボード](https://app.infisical.com/)にログイン
-2. プロジェクト「webservice-next-hono-base」を選択
+2. プロジェクト「next-hono-noauth-base」を選択
 3. 上部の **Settings** タブをクリック
 4. **Project Settings** を選択
 5. **Access Control** タブをクリック
