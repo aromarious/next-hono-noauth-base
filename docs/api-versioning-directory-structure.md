@@ -455,6 +455,14 @@ apps/web/server/
 │
 ├── lib/
 └── index.ts            # エントリーポイント
+
+apps/web/test/          # 統合テスト（server と並列）
+├── integration/
+│   ├── posts.integration.test.ts      # v0 API のテスト
+│   ├── system.integration.test.ts     # v0 API のテスト
+│   └── ratelimit.integration.test.ts  # v0 API のテスト
+├── integration-global-setup.ts        # テスト用グローバルセットアップ
+└── load-env.ts                         # 環境変数ロード
 ```
 
 ### バージョニング対応後の構造
@@ -482,6 +490,11 @@ apps/web/server/
 │       │   ├── post.usecase.ts
 │       │   └── post.usecase.test.ts
 │       │
+│       ├── integration/       # v0の統合テスト（testから移動）
+│       │   ├── posts.integration.test.ts
+│       │   ├── system.integration.test.ts
+│       │   └── ratelimit.integration.test.ts
+│       │
 │       └── index.ts           # v0のエントリーポイント
 │
 ├── shared/
@@ -489,6 +502,10 @@ apps/web/server/
 │       └── repositories/
 │           ├── post.repository.drizzle.ts
 │           └── post.repository.integration.test.ts
+│
+├── test/                      # テスト用ヘルパー（共有）
+│   ├── integration-global-setup.ts
+│   └── load-env.ts
 │
 └── index.ts                   # 全バージョンの統合
 ```
@@ -500,6 +517,7 @@ apps/web/server/
 - `domain/` - ドメインエンティティとポート定義
 - `routes/` - ルート定義とDTO
 - `usecase/` - ビジネスロジック
+- **`test/integration/` - そのバージョンのAPI統合テスト** ← 追加
 
 #### 2. **共有（shared）に移動するもの**
 
@@ -508,7 +526,19 @@ apps/web/server/
 > [!NOTE]
 > `infrastructure/repositories/` は「永続化に関連する」ため共有します。データベースアクセスの実装は全バージョンで共通ですが、ビジネスロジック（usecase）は各バージョンで異なる可能性があるため分離します。
 
-#### 3. **エントリーポイントの変更**
+#### 3. **テスト用ヘルパーは共有に残す**
+
+- `test/integration-global-setup.ts` - グローバルセットアップ
+- `test/load-env.ts` - 環境変数ロード
+
+> [!IMPORTANT]
+> **統合テストの配置ルール:**
+>
+> - v0のAPIエンドポイント（`/api/v0/*`）をテストする統合テストは `api/v0/integration/` に移動
+> - テスト用のヘルパーやグローバルセットアップは `test/` に残す（全バージョン共通）
+> - リポジトリ層の統合テストは `shared/infrastructure/repositories/` に残す（永続化層）
+
+#### 4. **エントリーポイントの変更**
 
 ```typescript
 // apps/web/server/index.ts（移行後）
