@@ -2,19 +2,19 @@
 
 認証機能なしのモダンなWebアプリケーション開発用テンプレートリポジトリ。Next.js、Hono、Drizzle ORMを使用したフルスタック構成。
 
-## 📋 これは何？
+## これは何？
 
 このリポジトリは**テンプレートリポジトリ**です。新しいプロジェクトを開始する際に、このテンプレートから新規リポジトリを作成して使用します。
 
 ### 特徴
 
-- ✅ **モダンなフルスタック構成**: Next.js 16 (App Router) + Hono API
-- ✅ **型安全性**: TypeScript + Drizzle ORM
-- ✅ **モノレポ構成**: Turborepo で複数パッケージを効率的に管理
-- ✅ **開発体験**: Biome (Lint/Format)、Git Hooks、CI/CD標準装備
-- ✅ **本番対応**: レート制限、API仕様書自動生成、E2Eテスト
+- **モダンなフルスタック構成**: Next.js 16 (App Router) + Hono API
+- **型安全性**: TypeScript + Drizzle ORM
+- **モノレポ構成**: Turborepo で複数パッケージを効率的に管理
+- **開発体験**: Biome (Lint/Format)、Git Hooks、CI/CD標準装備
+- **本番対応**: レート制限、API仕様書自動生成、E2Eテスト
 
-## 🚀 クイックスタート
+## クイックスタート
 
 ### 管理者の方（新規プロジェクト作成）
 
@@ -28,7 +28,7 @@
 
 👉 **[Quickstart Guide](docs/quickstart.md)**
 
-## 🛠️ 技術スタック
+## 技術スタック
 
 ### フロントエンド
 
@@ -58,7 +58,7 @@
 
 詳細な技術仕様は [技術要件・アーキテクチャ設計書](docs/technical_spec.md) を参照してください。
 
-## 📁 プロジェクト構成
+## プロジェクト構成
 
 ```text
 .
@@ -85,7 +85,7 @@
 └── .husky/                  # Git Hooks (Commitlint, Lint-staged)
 ```
 
-## ✨ 主な機能
+## 主な機能
 
 ### セキュリティ・品質
 
@@ -105,7 +105,7 @@
 - **E2Eテスト**: main ブランチへのマージ時に Playwright 実行
 - **依存関係更新**: Dependabot による自動PR作成
 
-## 📚 ドキュメント
+## ドキュメント
 
 ### セットアップ
 
@@ -124,7 +124,7 @@
 
 - [CI/CD ガイドライン](docs/ci_guideline.md) - CI/CD の詳細と運用方法
 
-## 📝 開発ガイドライン
+## 開発ガイドライン
 
 ### コミット規約
 
@@ -138,6 +138,6 @@ Biome によるLintとFormatがコミット時に自動実行されます。手�
 pnpm biome check --apply
 ```
 
-## 📄 ライセンス
+## ライセンス
 
 MIT
