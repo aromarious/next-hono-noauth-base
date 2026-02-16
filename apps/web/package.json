@@ -47,12 +47,12 @@
     "@vitejs/plugin-react": "catalog:",
     "@vitest/coverage-v8": "^4.0.15",
     "dotenv": "^17.2.3",
-    "eslint": "^9.15.0",
+    "eslint": "^10.0.0",
     "postcss": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "^7.3.0",
-    "vite-tsconfig-paths": "^5.1.4",
+    "vite-tsconfig-paths": "^6.1.1",
     "vitest": "catalog:"
   }
 }
